@@ -7,6 +7,40 @@ gabarit lui-même, pas les apps qui en sont issues.
 Si vous avez forké ce boilerplate avant une version listée ici, la section
 correspondante indique ce qui a changé et comment adapter votre fork.
 
+## [Unreleased]
+
+### Changed
+
+- `frontend/.npmrc` lit le scope `@edifice.io` sur le registre Nexus
+  (`@edifice.io:registry=https://maven.opendigitaleducation.com/repository/npm-edifice/`,
+  lecture anonyme, sans token) au lieu de npmjs (ENABLING-1490). À partir de
+  janvier 2027, npmjs n'acceptera plus la publication par token : les
+  dist-tags `develop*` du FF ne seront plus mis à jour que sur Nexus. Les
+  autres dépendances restent sur npmjs.
+- `frontend/pnpm-lock.yaml` : FF passé de `2.6.4-develop` (absente de Nexus) à
+  `2.6.20-develop.20261217100908`, avec ses nouvelles dépendances transitives
+  (tiptap 3 notamment). Aucune version de dépendance directe ne change.
+
+### Removed
+
+- Lignes `@tiptap-pro:registry=…` et
+  `//registry.tiptap.dev/:_authToken=${TIPTAP_PRO_TOKEN}` de `frontend/.npmrc` :
+  aucune dépendance `@tiptap-pro` dans le gabarit, le FF ni l'écosystème
+  (vérifié le 21/12/2026). Elles étaient nuisibles : quand une variable
+  `${...}` n'est pas définie, pnpm ignore **tout** le `.npmrc`, donc aussi le
+  scope Nexus, et retombe silencieusement sur npmjs.
+
+### Pour un fork existant
+
+- Ajouter la ligne `@edifice.io:registry=…` ci-dessus dans `frontend/.npmrc`.
+- Retirer toute ligne `${...}` inutilisée du `.npmrc` (vérifier avec
+  `pnpm config get @edifice.io:registry`, lancé sans aucune variable dans
+  l'image de build : doit renvoyer l'URL Nexus, pas `undefined`).
+- Si le lockfile fige une préversion `@edifice.io` absente de Nexus :
+  `pnpm update @edifice.io/react @edifice.io/client @edifice.io/bootstrap --lockfile-only --depth 0`.
+- Une lib legacy lue par l'app (ex. `ode-explorer`) passe en alias :
+  `"ode-explorer": "npm:@edifice.io/explorer@develop"`.
+
 ## [1.0.0] - 2026-09-09
 
 Première version suivie du gabarit — jusqu'ici resté en `0.0.0`, sans
